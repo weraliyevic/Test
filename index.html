@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="uz">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Qiziqroq Test — HTML/CSS/JS</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #fff;
+            --accent: #6366f1;
+            --accent-2: #84cc16;
+            --muted: #6b7280
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px
+        }
+
+        .card {
+            width: 100%;
+            max-width: 820px;
+            background: var(--card);
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+            padding: 22px
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px
+        }
+
+        h1 {
+            font-size: 20px;
+            margin: 0
+        }
+
+        .meta {
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        .progress {
+            height: 10px;
+            background: #eef2ff;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 12px 0
+        }
+
+        .progress>i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            border-radius: 999px
+        }
+
+        .question {
+            margin: 12px 0
+        }
+
+        .question h2 {
+            font-size: 18px;
+            margin: 0 0 6px
+        }
+
+        .question p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .choices {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 12px
+        }
+
+        .choice {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #eef2ff;
+            background: #fff;
+            cursor: pointer;
+            transition: all .16s
+        }
+
+        .choice:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.08)
+        }
+
+        .label {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6;
+            font-weight: 700
+        }
+
+        .choice.selected {
+            border-color: rgba(99, 102, 241, .25);
+            background: #f8faff
+        }
+
+        .choice.correct {
+            border-color: #16a34a;
+            background: #ecfdf5
+        }
+
+        .choice.wrong {
+            border-color: #ef4444;
+            background: #fff1f2;
+            text-decoration: line-through
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 16px
+        }
+
+        button {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 0;
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--accent), #8b5cf6);
+            color: #fff
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid #e6e9f8
+        }
+
+        .small {
+            padding: 8px 10px;
+            font-size: 14px
+        }
+
+        .timer {
+            margin-left: auto;
+            color: var(--muted);
+            font-weight: 700
+        }
+
+        .explanation {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #fbfbff;
+            border: 1px solid #eef2ff
+        }
+
+        .result {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: space-between
+        }
+
+        .result .score {
+            font-size: 18px;
+            font-weight: 800
+        }
+
+        footer {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        @media (min-width:700px) {
+            .choices {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card" role="application" aria-label="Qiziqroq Test">
+        <header>
+            <h1>Qiziqroq Test</h1>
+            <div class="meta">Savol <span id="qIndex">1</span>/<span id="qTotal">5</span></div>
+        </header>
+
+        <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+
+        <section class="question">
+            <h2 id="questionText">Savol yuklanmoqda...</h2>
+            <p id="questionSub">--</p>
+        </section>
+
+        <div class="choices" id="choices"></div>
+
+        <div class="controls">
+            <button id="confirmBtn" class="btn-primary">Javobni tasdiqlash</button>
+            <button id="nextBtn" class="btn-ghost small" style="display:none">Keyingi</button>
+            <button id="restartBtn" class="btn-ghost small">Qayta</button>
+            <div class="timer" id="timer">Vaqt: <span id="timeLeft">30</span>s</div>
+        </div>
+
+        <div id="explain" class="explanation" style="display:none"></div>
+
+        <div id="endScreen" style="display:none;margin-top:14px">
+            <div class="result">
+                <div>
+                    <div class="score" id="finalScore">0 / 0</div>
+                    <div class="meta" id="finalPercent">Foiz: 0%</div>
+                </div>
+                <div style="text-align:right">
+                    <div class="meta">Eng yaxshi: <span id="highscore">0</span></div>
+                    <div style="margin-top:8px">
+                        <button id="againBtn" class="btn-primary small">Yana bir marta</button>
+                        <button id="printBtn" class="btn-ghost small">Chop etish</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div id="progressText">Ball: <strong id="score">0</strong></div>
+            <div style="margin-left:auto;color:var(--muted);font-size:13px">v1 — HTML/CSS/JS</div>
+        </footer>
+    </div>
+
+    <script>
+        // SAMPLE QUESTIONS (o'zgaritish uchun shu joyni tahrirlash kifoya)
+        const QUESTIONS = [
+            { id: 1, q: "O‘zbekiston poytaxti qaysi shahar?", choices: ["Toshkent", "Samarqand", "Buxoro", "Namangan"], answer: 0, explanation: "O‘zbekiston poytaxti — Toshkent." },
+            { id: 2, q: "Yer sharning qaysi qatlamida biz yashaymiz?", choices: ["Yadro", "Mantle", "Litosfera", "Atmosfera"], answer: 2, explanation: "Litosfera — Yer yuzasidagi qattiq qobiq." },
+            { id: 3, q: "JavaScriptda massiv elementlarini aylantirish uchun qaysi metod ishlatiladi?", choices: ["filter", "map", "reduce", "forEach"], answer: 1, explanation: "map() har bir elementni qayta ishlaydi va yangi massiv qaytaradi." },
+            { id: 4, q: "Fotosintez natijasida nimalar hosil bo‘ladi?", choices: ["Oksigen va glukoza", "Azot va suv", "Kislota va tuz", "Metan va suv"], answer: 0, explanation: "Fotosintezda o‘simliklar oksigen va glukoza hosil qiladi." },
+            { id: 5, q: "Matematikada 0! tengmi?", choices: ["0", "1", "Noma'lum", "-1"], answer: 1, explanation: "Matematika qoidalariga ko‘ra 0! = 1." }
+        ];
+
+        // Konfiguratsiya
+        const TIME_PER_QUESTION = 30; // sekund
+
+        // DOM elementlar
+        const qIndexEl = document.getElementById('qIndex');
+        const qTotalEl = document.getElementById('qTotal');
+        const questionText = document.getElementById('questionText');
+        const questionSub = document.getElementById('questionSub');
+        const choicesEl = document.getElementById('choices');
+        const progBar = document.getElementById('progBar');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const timerEl = document.getElementById('timeLeft');
+        const explainEl = document.getElementById('explain');
+        const scoreEl = document.getElementById('score');
+        const endScreen = document.getElementById('endScreen');
+        const finalScore = document.getElementById('finalScore');
+        const finalPercent = document.getElementById('finalPercent');
+        const highscoreEl = document.getElementById('highscore');
+        const againBtn = document.getElementById('againBtn');
+        const printBtn = document.getElementById('printBtn');
+
+        let shuffled = [];
+        let current = 0;
+        let selected = null;
+        let score = 0;
+        let timer = null;
+        let timeLeft = TIME_PER_QUESTION;
+        let showAnswer = false;
+        let finished = false;
+
+        function init() {
+            shuffled = QUESTIONS.slice().sort(() => Math.random() - 0.5);
+            qTotalEl.textContent = shuffled.length;
+            resetState();
+            renderQuestion();
+            loadHighscore();
+        }
+
+        function resetState() {
+            current = 0; selected = null; score = 0; showAnswer = false; finished = false; timeLeft = TIME_PER_QUESTION;
+            endScreen.style.display = 'none'; explainEl.style.display = 'none'; nextBtn.style.display = 'none'; confirmBtn.style.display = 'inline-block';
+            scoreEl.textContent = score;
+        }
+
+        function renderQuestion() {
+            const q = shuffled[current];
+            qIndexEl.textContent = current + 1;
+            questionText.textContent = q.q;
+            questionSub.textContent = q.id + '. savol';
+
+            choicesEl.innerHTML = '';
+            q.choices.forEach((c, i) => {
+                const btn = document.createElement('div');
+                btn.className = 'choice';
+                btn.dataset.index = i;
+                btn.innerHTML = `<div class="label">${String.fromCharCode(65 + i)}</div><div>${c}</div>`;
+                btn.addEventListener('click', () => selectChoice(i, btn));
+                choicesEl.appendChild(btn);
+            });
+
+            updateProgress();
+            startTimer();
+        }
+
+        function selectChoice(i, el) {
+            if (showAnswer) return;
+            selected = i;
+            Array.from(choicesEl.children).forEach(ch => ch.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timeLeft = TIME_PER_QUESTION;
+            timerEl.textContent = timeLeft;
+            timer = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft;
+                if (timeLeft <= 0) { clearInterval(timer); handleTimeUp(); }
+            }, 1000);
+        }
+
+        function handleTimeUp() {
+            // vaqt tugadi — ko'rsatish
+            showCorrectAnswer();
+        }
+
+        function handleConfirm() {
+            if (showAnswer) return;
+            showAnswer = true;
+            clearInterval(timer);
+            const q = shuffled[current];
+            const isCorrect = selected === q.answer;
+            if (selected === null) { /* nothing selected */ }
+            if (isCorrect) score++;
+            showCorrectAnswer();
+            scoreEl.textContent = score;
+        }
+
+        function showCorrectAnswer() {
+            const q = shuffled[current];
+            Array.from(choicesEl.children).forEach((ch, idx) => {
+                ch.classList.remove('selected');
+                if (idx == q.answer) ch.classList.add('correct');
+                if (selected !== null && idx == selected && selected !== q.answer) ch.classList.add('wrong');
+            });
+            explainEl.style.display = 'block';
+            explainEl.textContent = 'Izoh: ' + (q.explanation || '—');
+            confirmBtn.style.display = 'none';
+            nextBtn.style.display = 'inline-block';
+        }
+
+        function handleNext() {
+            selected = null; showAnswer = false; explainEl.style.display = 'none'; nextBtn.style.display = 'none'; confirmBtn.style.display = 'inline-block';
+            current++;
+            if (current >= shuffled.length) { finishQuiz(); }
+            else { renderQuestion(); }
+        }
+
+        function updateProgress() {
+            const percent = Math.round(((current + 1) / shuffled.length) * 100);
+            progBar.style.width = percent + '%';
+        }
+
+        function finishQuiz() {
+            finished = true; clearInterval(timer);
+            endScreen.style.display = 'block';
+            document.getElementById('finalScore').textContent = `${score} / ${shuffled.length}`;
+            document.getElementById('finalPercent').textContent = 'Foiz: ' + Math.round((score / shuffled.length) * 100) + '%';
+            if (saveHighscore(score)) loadHighscore();
+        }
+
+        function handleRestart() {
+            shuffled = QUESTIONS.slice().sort(() => Math.random() - 0.5);
+            resetState();
+            renderQuestion();
+        }
+
+        function saveHighscore(val) {
+            try {
+                const prev = parseInt(localStorage.getItem('quiz_highscore') || '0', 10);
+                if (val > prev) { localStorage.setItem('quiz_highscore', String(val)); return true; }
+            } catch (e) {/* ignore */ }
+            return false;
+        }
+        function loadHighscore() {
+            try { highscoreEl.textContent = localStorage.getItem('quiz_highscore') || '0'; } catch (e) { highscoreEl.textContent = '0'; }
+        }
+
+        // event listeners
+        confirmBtn.addEventListener('click', handleConfirm);
+        nextBtn.addEventListener('click', handleNext);
+        restartBtn.addEventListener('click', handleRestart);
+        againBtn.addEventListener('click', () => { handleRestart(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        printBtn.addEventListener('click', () => window.print());
+
+        // init app
+        init();
+    </script>
+</body>
+
+</html>
